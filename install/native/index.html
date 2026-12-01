@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1324,7 +1324,9 @@ the <a href="#other-platforms">Other Platforms</a> section.</p>
 <p>All settings can be set via environment variables prefixed with <code>AMNIOTIC__</code>. Nested settings (like MQTT) use a double underscore <code>__</code> as a delimiter.</p>
 <ul>
 <li><code>AMNIOTIC__TOKEN</code>: Your Home Assistant Long-Lived Access Token.</li>
-<li><code>AMNIOTIC__STREAM_URL</code>: The URL where Amniotic's API is accessible (e.g., <code>http://192.168.1.10:8080</code>).</li>
+<li><code>AMNIOTIC__STREAM_HOST</code>: Local address to listen on. Defaults to <code>0.0.0.0</code> so network players can connect. Use <code>127.0.0.1</code> for local-only access.</li>
+<li><code>AMNIOTIC__STREAM_PORT</code>: Port Amniotic listens on (default: <code>8007</code>).</li>
+<li><code>AMNIOTIC__STREAM_URL</code>: Base URL given to media players (e.g., <code>http://192.168.1.10:8007</code>). Use the address and port reachable by the player, not the bind address.</li>
 <li><code>AMNIOTIC__MQTT__HOSTNAME</code>: Your MQTT broker address.</li>
 </ul>
 <h2 id="cli-flags">CLI Flags</h2>
@@ -1381,11 +1383,11 @@ the <a href="#other-platforms">Other Platforms</a> section.</p>
 </tbody>
 </table>
 <p>Example:
-<div class="language-console highlight"><pre><span></span><code><span class="go">amniotic --token "your_token" --stream-url "http://192.168.1.10:8080" mqtt.hostname "192.168.1.5"</span>
+<div class="language-console highlight"><pre><span></span><code><span class="go">amniotic --token "your_token" --stream-url "http://192.168.1.10:8007" mqtt.hostname "192.168.1.5"</span>
 </code></pre></div></p>
 <h2 id="running">Running</h2>
 <p>You should now simply be able to run <code>amniotic &lt;flags&gt;</code>, which will connect to MQTT:</p>
-<div class="language-console highlight"><pre><span></span><code><span class="go">amniotic --token "your_token" --stream-url "http://192.168.1.10:8080"</span>
+<div class="language-console highlight"><pre><span></span><code><span class="go">amniotic --token "your_token" --stream-url "http://192.168.1.10:8007"</span>
 </code></pre></div>
 <p>Expected output:
 <div class="language-console highlight"><pre><span></span><code><span class="go">15:23:30.929 Launching amniotic paths.metadata.version='1.9.5' corio.get_version()='2.3.0' from entrypoint.</span>
