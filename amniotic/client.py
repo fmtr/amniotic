@@ -17,11 +17,11 @@ class ClientAmniotic(ClientHaco):
     def __init__(self, device: Amniotic, *args, **kwargs):
         super().__init__(device=device, *args, **kwargs)
 
-    async def start(self):
+    async def start(self, *, stream_host: str = ApiAmniotic.HOST, stream_port: int = ApiAmniotic.PORT):
         logger.info(f'Connecting MQTT client to {self._client.username}@{self._hostname}:{self._port}...')
         await asyncio.gather(
             super().start(),
-            self.API_CLASS.launch_async(self)
+            self.API_CLASS.launch_async(self, host=stream_host, port=stream_port),
         )
 
     @classmethod

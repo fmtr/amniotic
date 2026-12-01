@@ -170,6 +170,14 @@ def test_theme_stream_generator_close_releases_output_and_children(monkeypatch):
     assert stream.output is None
 
 
+@pytest.mark.parametrize(("host", "port", "local_only"), [("0.0.0.0", 17312, False), ("::1", 18234, True)])
+def test_stream_listener_uses_configured_address(host, port, local_only):
+    api = ApiAmniotic(client=SimpleNamespace(), host=host, port=port)
+
+    assert (api.config.host, api.config.port) == (host, port)
+    assert api.is_loopback is local_only
+
+
 @pytest.mark.asyncio
 async def test_api_stream_response_registers_background_cleanup(monkeypatch):
     theme_def = SimpleNamespace(name="Sleep", id="sleep")

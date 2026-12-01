@@ -10,10 +10,11 @@ from corio import api, mqtt
 class ApiAmniotic(api.Base):
     TITLE = f'Amniotic {paths.metadata.version} Streaming API'
     URL_DOCS = '/'
-    PORT =  8000+paths.metadata.port+(1000 if paths.repo else 0)
+    HOST = '0.0.0.0'
+    PORT = 8000 + paths.metadata.port + (1000 if paths.repo else 0)
 
-    def __init__(self, client: mqtt.Client):
-        super().__init__()
+    def __init__(self, client: mqtt.Client, *, host: str | None = None, port: int | None = None):
+        super().__init__(host=host, port=port)
 
         self.client = client
 
@@ -41,8 +42,3 @@ class Stream(api.endpoint.API):
             background=BackgroundTask(stream.close),
         )
         return response
-
-
-
-if __name__ == '__main__':
-    ApiAmniotic.launch()

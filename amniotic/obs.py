@@ -1,14 +1,6 @@
-import logging as logging_native
-
 from amniotic.paths import paths
-from corio import logs as logging, debug, Constants
-from corio.env import get_bool
+from corio import debug, logs
 
 debug.trace()
 
-logger = logging.get_logger(
-    name=paths.name,
-    stream=Constants.DEVELOPMENT,
-    version=paths.metadata.version,
-    level=logging_native.DEBUG if get_bool(Constants.FMTR_DEV_KEY, default=False) else logging_native.INFO  # todo: fix runtime environment for addons
-)
+logger = logs.from_paths(paths)

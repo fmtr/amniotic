@@ -23,6 +23,7 @@ options:
   fmtr_dev: false
 schema:
   amniotic__stream_url: str
+  amniotic__stream_host: str?
   amniotic__path_audio: str
   amniotic__mqtt__hostname: str?
   amniotic__mqtt__port: str?

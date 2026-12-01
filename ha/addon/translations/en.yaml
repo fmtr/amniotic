@@ -4,6 +4,10 @@ configuration:
     name: Stream URL
     description: URL where media players can access the Amniotic over the network. Only change this if you're using a non-default Home Assistant address.
 
+  amniotic__stream_host:
+    name: Stream bind address
+    description: Address to listen on inside the add-on. The default (0.0.0.0) allows players to connect through the published port. Loopback is reachable only inside the add-on.
+
   amniotic__path_audio:
     name: Audio Path
     description: Path where Amniotic stores audio files.

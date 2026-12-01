@@ -19,8 +19,12 @@ editables = ["corio", "haco"]
 
 [tool.corio.metadata.setup]
 
+[tool.corio.test-envs]
+dev = ["dev"]
+
 [tool.setuptools]
 script-files = ["scripts/vlc-tn.service"]
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -28,7 +32,7 @@ include = ["amniotic*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-amniotic = ["pyproject.package.toml", "assets/**"]
+amniotic = ["pyproject.package.toml", "**/assets/**"]
 
 [tool.uv.sources.corio]
 path = "../corio"
@@ -46,13 +50,23 @@ editable_mode = "compat"
 
 [tool.tox]
 requires = ["tox>=4.22", "tox-uv>=1"]
-env_list = ["amniotic"]
+env_list = ["prod"]
 
-[tool.tox.env.amniotic]
+[tool.tox.env.dev]
 description = "Run amniotic tests."
-deps = ["corio[test]~=2.17.8"]
+deps = ["-e ../corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,test,yaml,youtube]", "-e ../haco", "psutil"]
 commands = [["python", "-m", "pytest", "-q", "{posargs:amniotic/tests}"]]
 install_command = ["uv", "pip", "install", "--refresh-package", "corio", "--refresh-package", "haco", "{opts}", "{packages}"]
+skip_install = true
+
+[tool.tox.env.prod]
+description = "Run amniotic tests."
+deps = ["corio[test]~=2.21.6"]
+commands = [["python", "-m", "pytest", "-q", "{posargs:amniotic/tests}"]]
+install_command = ["uv", "pip", "install", "--refresh-package", "corio", "--refresh-package", "haco", "{opts}", "{packages}"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 
 [project]
 name = "amniotic"
@@ -62,14 +76,14 @@ readme = "README.md"
 license = "Apache-2.0"
 keywords = ["ambient sound", "audio", "white noise", "masking", "sleep"]
 requires-python = ">=3.12,<3.15"
-dependencies = ["corio[api,av,caching,debug,ha.api,http,logging,mqtt,path.app,sets,tabular,yaml,youtube]~=2.17.8", "haco~=0.4.6", "psutil"]
+dependencies = ["corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,yaml,youtube]~=2.21.6", "haco~=0.4.6", "psutil"]
 
 [[project.authors]]
 name = "Frontmatter AI"
 email = "innovative.fowler@mask.pro.fmtr.dev"
 
 [project.optional-dependencies]
-test = ["corio[test]~=2.17.8"]
+test = ["corio[test]~=2.21.6"]
 
 [project.scripts]
 amniotic = "amniotic.entrypoint:main"

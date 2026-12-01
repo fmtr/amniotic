@@ -35,7 +35,9 @@ Amniotic uses [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pyda
 All settings can be set via environment variables prefixed with `AMNIOTIC__`. Nested settings (like MQTT) use a double underscore `__` as a delimiter.
 
 *   `AMNIOTIC__TOKEN`: Your Home Assistant Long-Lived Access Token.
-*   `AMNIOTIC__STREAM_URL`: The URL where Amniotic's API is accessible (e.g., `http://192.168.1.10:8080`).
+*   `AMNIOTIC__STREAM_HOST`: Local address to listen on. Defaults to `0.0.0.0` so network players can connect. Use `127.0.0.1` for local-only access.
+*   `AMNIOTIC__STREAM_PORT`: Port Amniotic listens on (default: `8007`).
+*   `AMNIOTIC__STREAM_URL`: Base URL given to media players (e.g., `http://192.168.1.10:8007`). Use the address and port reachable by the player, not the bind address.
 *   `AMNIOTIC__MQTT__HOSTNAME`: Your MQTT broker address.
 
 ## CLI Flags
@@ -55,7 +57,7 @@ You can also pass configuration directly when running the `amniotic` command. Fl
 
 Example:
 ```console
-amniotic --token "your_token" --stream-url "http://192.168.1.10:8080" mqtt.hostname "192.168.1.5"
+amniotic --token "your_token" --stream-url "http://192.168.1.10:8007" mqtt.hostname "192.168.1.5"
 ```
 
 ## Running
@@ -63,7 +65,7 @@ amniotic --token "your_token" --stream-url "http://192.168.1.10:8080" mqtt.hostn
 You should now simply be able to run `amniotic <flags>`, which will connect to MQTT:
 
 ```console
-amniotic --token "your_token" --stream-url "http://192.168.1.10:8080"
+amniotic --token "your_token" --stream-url "http://192.168.1.10:8007"
 ```
 
 Expected output:

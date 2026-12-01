@@ -5,9 +5,9 @@ services:
     image: fmtr/amniotic:latest
     restart: unless-stopped
 
-    # Expose container port to host
+    # Published port (used by players) : listener port (inside the container)
     ports:
-      - "8007:8007"  # Amniotic audio stream over HTTP port.
+      - "${STREAM_PUBLISHED_PORT:-8007}:${AMNIOTIC__STREAM_PORT:-8007}"
 
     # Mount local audio and config directories to container
     volumes:
@@ -26,7 +26,11 @@ services:
       #AMNIOTIC__MQTT__PASSWORD: "mqtt_pass"    # Optional MQTT password
 
       # Application-specific settings
-      AMNIOTIC__STREAM_URL: "http://<ip_or_hostname>:8007"  # URL where media players can access Amniotic on your network.
+      # Bind inside the container. Loopback here would bypass the published port.
+      AMNIOTIC__STREAM_HOST: "${AMNIOTIC__STREAM_HOST:-0.0.0.0}"
+      AMNIOTIC__STREAM_PORT: "${AMNIOTIC__STREAM_PORT:-8007}"
+      # Advertise the Docker host's LAN address and published port, not the bind address.
+      AMNIOTIC__STREAM_URL: "http://<ip_or_hostname>:${STREAM_PUBLISHED_PORT:-8007}"
       AMNIOTIC__PATH_AUDIO: "/amniotic/audio"               # Path inside container for audio files (mapped above)
       AMNIOTIC__PATH_CONFIG: "/amniotic/config"              # Path inside container for runtime data (mapped above)
 

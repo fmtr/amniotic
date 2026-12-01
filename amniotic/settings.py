@@ -3,6 +3,7 @@ from functools import cached_property
 from pydantic import Field
 
 import corio
+from amniotic.api import ApiAmniotic
 from amniotic.client import ClientAmniotic
 from amniotic.device import Amniotic
 from amniotic.paths import paths
@@ -19,6 +20,8 @@ class Settings(sets.Base):
     token: str = Field(alias=ha.constants.SUPERVISOR_TOKEN_KEY)
 
     stream_url: str
+    stream_host: str = ApiAmniotic.HOST
+    stream_port: int = ApiAmniotic.PORT
     name: str = Amniotic.__name__
     mqtt: corio.mqtt.Client.Args | None = None
 
@@ -54,7 +57,7 @@ class Settings(sets.Base):
         else:
             client = ClientAmniotic.from_supervisor(device=device)
 
-        await client.start()
+        await client.start(stream_host=self.stream_host, stream_port=self.stream_port)
 
 
 ha.apply_addon_env()

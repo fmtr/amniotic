@@ -37,8 +37,8 @@ async def test_client_start_runs_mqtt_and_api_launch(monkeypatch):
     async def fake_super_start(self):
         events.append("mqtt_start")
 
-    async def fake_launch_async(client):
-        events.append(("api_launch", client))
+    async def fake_launch_async(client, *, host, port):
+        events.append(("api_launch", client, host, port))
 
     monkeypatch.setattr(ClientHaco, "start", fake_super_start)
     monkeypatch.setattr(
@@ -52,10 +52,10 @@ async def test_client_start_runs_mqtt_and_api_launch(monkeypatch):
     client._hostname = "mqtt.local"
     client._port = 1883
 
-    await ClientAmniotic.start(client)
+    await client.start(stream_host="::1", stream_port=18234)
 
     assert "mqtt_start" in events
-    assert ("api_launch", client) in events
+    assert ("api_launch", client, "::1", 18234) in events
 
 
 def test_from_supervisor_uses_mqtt_service_payload(monkeypatch):
