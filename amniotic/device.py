@@ -19,16 +19,28 @@ from pydantic import Field
 
 @dataclass
 class MediaState:
+    """
+
+    Home Assistant media player entity state snapshot.
+
+    """
+
     entity_id: str
     state: str
     friendly_name: str | None = None
     supported_features: int | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.friendly_name = self.friendly_name or self.entity_id
 
     @classmethod
-    def from_state(cls, data) -> Self:
+    def from_state(cls, data: dict) -> Self:
+        """
+
+        Build a media state from a Home Assistant entity payload.
+
+        """
+
         data |= data.pop('attributes')
         allowed = {f.name for f in fields(cls)}
         filtered = {k: v for k, v in data.items() if k in allowed}
@@ -37,6 +49,12 @@ class MediaState:
 
 
 class Amniotic(Device):
+    """
+
+    Amniotic streaming device: recordings, themes, and their controls.
+
+    """
+
     themes: ilist[ThemeDefinition] = Field(default_factory=ilist, exclude=True, repr=False)
     metas: ilist[RecordingMetadata] = Field(default_factory=ilist, exclude=True, repr=False)
     media_player_states: ilist[MediaState] = Field(default_factory=ilist, exclude=True, repr=False)
@@ -51,7 +69,7 @@ class Amniotic(Device):
     monitor_interval: int = Field(default=30, exclude=True, repr=False)
     monitor_task: asyncio.Task | None = Field(default=None, exclude=True, repr=False)
 
-    def model_post_init(self, __context):
+    def model_post_init(self, __context) -> None:
         if not self.path_audio.exists():
             logger.warning(f'Audio path "{self.path_audio}" does not exist. Will be created.')
             self.path_audio.mkdir()
@@ -84,62 +102,67 @@ class Amniotic(Device):
 
 
     @cached_property
-    def select_theme(self):
+    def select_theme(self) -> SelectTheme:
         return SelectTheme(options=[str(defin.name) for defin in self.themes])
 
     @cached_property
-    def select_recording(self):
+    def select_recording(self) -> SelectRecording:
         return SelectRecording(options=sorted(self.metas.name.keys()))
 
     @cached_property
-    def select_media_player(self):
+    def select_media_player(self) -> SelectMediaPlayer:
         return SelectMediaPlayer(options=list(self.media_player_states.friendly_name.keys()))
 
     @cached_property
-    def swt_play(self):
+    def swt_play(self) -> EnableRecording:
         return EnableRecording()
 
     @cached_property
-    def btn_play(self):
+    def btn_play(self) -> PlayStreamButton:
         return PlayStreamButton()
 
     @cached_property
-    def sns_url(self):
+    def sns_url(self) -> StreamURL:
         return StreamURL()
 
     @cached_property
-    def nbr_volume(self):
+    def nbr_volume(self) -> NumberVolume:
         return NumberVolume()
 
     @cached_property
-    def txt_new_theme(self):
+    def txt_new_theme(self) -> NewTheme:
         return NewTheme()
 
     @cached_property
-    def btn_delete_theme(self):
+    def btn_delete_theme(self) -> DeleteTheme:
         return DeleteTheme()
 
     @cached_property
-    def txt_download(self):
+    def txt_download(self) -> DownloadLink:
         return DownloadLink()
 
     @cached_property
-    def sns_download_status(self):
+    def sns_download_status(self) -> DownloadStatus:
         return DownloadStatus()
 
     @cached_property
-    def sns_download_percent(self):
+    def sns_download_percent(self) -> DownloadPercent:
         return DownloadPercent()
 
     @cached_property
-    def bsn_recordings_present(self):
+    def bsn_recordings_present(self) -> RecordingsPresent:
         return RecordingsPresent()
 
     @cached_property
-    def bsn_theme_streamable(self):
+    def bsn_theme_streamable(self) -> ThemeStreamable:
         return ThemeStreamable()
 
     def refresh_metas(self) -> bool:
+        """
+
+        Sync recording metadata with the audio directory, reporting additions.
+
+        """
 
         logger.debug(f'Refreshing Recordings from "{self.path_audio}"...')
 
@@ -157,7 +180,12 @@ class Amniotic(Device):
 
         return bool(diff.added)
 
-    async def refresh_metas_task(self, loop=True):
+    async def refresh_metas_task(self, loop: bool = True) -> None:
+        """
+
+        Poll the audio directory, once or forever.
+
+        """
 
         if not loop:
             return await self._refresh_metas_task_logic()
@@ -169,7 +197,7 @@ class Amniotic(Device):
             except Exception:
                 logger.exception('Error in background audio file monitoring task.')
 
-    async def _refresh_metas_task_logic(self):
+    async def _refresh_metas_task_logic(self) -> None:
         try:
             is_changed = self.refresh_metas()
             if is_changed:
@@ -179,11 +207,16 @@ class Amniotic(Device):
         except Exception:
             logger.exception('Error in audio file monitoring task logic.')
 
-    async def monitor_objects_task(self):
+    async def monitor_objects_task(self) -> None:
+        """
+
+        Periodically log process memory and streaming object counts.
+
+        """
+
         try:
             import gc
             import sys
-            import psutil
             from corio import av
             from amniotic.theme import ThemeDefinition, ThemeStream
             from amniotic.recording import RecordingMetadata, RecordingThemeInstance, RecordingThemeStream
@@ -241,7 +274,13 @@ class Amniotic(Device):
         logger.info(f'Found {len(objs)} Media Player Entities.')
         return objs
 
-    async def initialise(self):
+    async def initialise(self) -> None:
+        """
+
+        Start the audio polling and object monitoring tasks.
+
+        """
+
         await super().initialise()
         if not self.path_audio_schedule_task:
             self.path_audio_schedule_task = asyncio.create_task(self.refresh_metas_task())

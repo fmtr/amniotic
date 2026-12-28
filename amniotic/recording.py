@@ -6,11 +6,12 @@ import sys
 import threading
 import time
 import typing
+from collections.abc import Iterator
 
 import numpy as np
 
 from amniotic.obs import logger
-from corio import av, dt
+from corio import av, dt, Path
 from corio.constants import Constants
 from haco.base import Base
 from pydantic import Field
@@ -28,8 +29,13 @@ _heap_trim_last = 0.0
 _libc = ctypes.CDLL(None) if sys.platform.startswith('linux') else None
 
 
-def trim_native_heap():
-    """Periodically return released PyAV/NumPy allocations to the OS on Linux."""
+def trim_native_heap() -> None:
+    """
+
+    Periodically return released PyAV and NumPy allocations to the OS on Linux.
+
+    """
+
     global _heap_trim_last
 
     if _libc is None or not hasattr(_libc, 'malloc_trim'):
@@ -51,22 +57,40 @@ def trim_native_heap():
 class RecordingMetadata:
     """
 
-    Represents file, metadata, etc. The non-state stuff, on disk. One per file. Immutable
+    Immutable on-disk recording state, one instance per audio file.
 
     """
 
-    def __init__(self, path):
+    def __init__(self, path: Path) -> None:
         self.path = path
 
-    def get_instance(self, device: 'Amniotic'):
+    def get_instance(self, device: Amniotic) -> RecordingThemeInstance:
+        """
+
+        Build a theme instance bound to this recording's file.
+
+        """
+
         return RecordingThemeInstance(device=device, path=self.path_str)
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Recording name derived from the file stem.
+
+        """
+
         return self.path.stem
 
     @property
-    def path_str(self):
+    def path_str(self) -> str:
+        """
+
+        Recording path as a string, used as the persisted key.
+
+        """
+
         return str(self.path)
 
 
@@ -96,15 +120,32 @@ class RecordingThemeInstance(Base):
     is_enabled: bool = False
 
     @property
-    def meta(self):
+    def meta(self) -> RecordingMetadata | None:
+        """
+
+        On-disk metadata for this instance's path, if the file still exists.
+
+        """
+
         return self.device.metas.path_str.get(self.path)
 
+    def get_stream(self) -> RecordingThemeStream:
+        """
 
-    def get_stream(self):
+        Build a new per-connection stream for this recording.
+
+        """
+
         return RecordingThemeStream(self)
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Recording name from its metadata.
+
+        """
+
         return self.meta.name
 
 
@@ -117,7 +158,7 @@ class RecordingThemeStream:
     CHUNK_SIZE = 1_024
     SAMPLE_RATE = 44_100
 
-    def __init__(self, instance: RecordingThemeInstance):
+    def __init__(self, instance: RecordingThemeInstance) -> None:
         self.instance = instance
         self.started_at = dt.now()
         self.started_at_str = self.started_at.strftime(Constants.DATETIME_FILENAME_FORMAT)
@@ -130,10 +171,22 @@ class RecordingThemeStream:
         logger.info(f'Initialized {repr(self)} for path="{self.instance.path}"')
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Recording name inherited from the instance being streamed.
+
+        """
+
         return self.instance.name
 
-    def iter_samples(self):
+    def iter_samples(self) -> Iterator[np.ndarray]:
+        """
+
+        Decode, volume-scale, and resample the recording to mono samples.
+
+        """
+
         while True:
             self.container = av.open(self.instance.meta.path)
 
@@ -169,7 +222,13 @@ class RecordingThemeStream:
             finally:
                 self._close_container()
 
-    def iter_chunks(self):
+    def iter_chunks(self) -> Iterator[np.ndarray]:
+        """
+
+        Group decoded samples into fixed-size chunks for mixing.
+
+        """
+
         sample_blocks = self.iter_samples()
         buffer = np.empty(self.CHUNK_SIZE, dtype=np.int16)
         buffered = 0
@@ -198,20 +257,27 @@ class RecordingThemeStream:
         finally:
             sample_blocks.close()
 
-    def __iter__(self):
-        return self  # This returns the instance itself
+    def __iter__(self) -> RecordingThemeStream:
+        return self
 
-    def __next__(self):
+    def __next__(self) -> np.ndarray:
         """
 
-
+        Yield the next chunk, ending the stream once it is closed.
 
         """
+
         if self.chunks is None:
             raise StopIteration
         return next(self.chunks)
 
-    def _close_container(self):
+    def _close_container(self) -> None:
+        """
+
+        Close the open PyAV input container, if any.
+
+        """
+
         container = self.container
         self.container = None
         self.stream = None
@@ -222,7 +288,13 @@ class RecordingThemeStream:
         except Exception:
             logger.exception(f'{repr(self)}: Error closing input container.')
 
-    def close(self):
+    def close(self) -> None:
+        """
+
+        Close the chunk iterator and input container exactly once.
+
+        """
+
         if self._is_closed:
             logger.debug(f'{repr(self)}: close() called, already closed.')
             return
@@ -244,9 +316,15 @@ class RecordingThemeStream:
         logger.info(f'{repr(self)}: Recording stream closed.')
 
     @property
-    def description(self):
+    def description(self) -> str:
+        """
+
+        Human-readable description of the open container and codec.
+
+        """
+
         desc = f'Container: {self.container.format.long_name}. Codec: {self.stream.codec_context.codec.long_name}. Layout: {self.stream.codec_context.layout.name}. Rate: {self.stream.codec_context.rate}'
         return desc
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f'{self.__class__.__name__}(name={repr(self.name)}, started_at={self.started_at_str!r})'

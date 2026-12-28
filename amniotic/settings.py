@@ -11,6 +11,11 @@ from corio import sets, ha, Path, Constants
 
 
 class Settings(sets.Base):
+    """
+
+    Runtime settings for the Amniotic streaming service.
+
+    """
 
     paths = paths
 
@@ -29,21 +34,32 @@ class Settings(sets.Base):
     path_config: Path = ha.constants.PATH_ADDON_CONFIG / Amniotic.__name__.lower()  # todo make add-specific defaults on settings subclass
 
     @cached_property
-    def path_themes(self):
+    def path_themes(self) -> Path:
+        """
+
+        JSON file persisting the theme list.
+
+        """
+
         return self.path_config / 'themes.json'
 
-    async def run(self):
+    async def run(self) -> None:
+        """
+
+        Start the service and log the running versions.
+
+        """
+
         await super().run()
         from corio import debug
         debug.trace()
 
         from amniotic.obs import logger
-        from amniotic.paths import paths
 
         logger.info(f'Launching {paths.name} {paths.metadata.version=} {corio.get_version()=} from entrypoint.')
         logger.debug(f'{paths.settings.exists()=} {str(paths.settings)=}')
 
-        logger.info(f'Launching...')
+        logger.info('Launching...')
 
         if not self.path_config.exists():
             logger.warning(f'Config directory does not exist at "{self.path_config}". Will be created.')

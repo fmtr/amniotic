@@ -1,4 +1,5 @@
 import asyncio
+from typing import Self
 
 from amniotic.api import ApiAmniotic
 from amniotic.device import Amniotic
@@ -9,15 +10,23 @@ from haco.client import ClientHaco
 
 class ClientAmniotic(ClientHaco):
     """
-    Take an extra API argument, and gather with super.start
+
+    MQTT client that also launches the streaming API.
+
     """
 
     API_CLASS = ApiAmniotic
 
-    def __init__(self, device: Amniotic, *args, **kwargs):
+    def __init__(self, device: Amniotic, *args, **kwargs) -> None:
         super().__init__(device=device, *args, **kwargs)
 
-    async def start(self, *, stream_host: str = ApiAmniotic.HOST, stream_port: int = ApiAmniotic.PORT):
+    async def start(self, *, stream_host: str = ApiAmniotic.HOST, stream_port: int = ApiAmniotic.PORT) -> None:
+        """
+
+        Connect MQTT and launch the streaming API together.
+
+        """
+
         logger.info(f'Connecting MQTT client to {self._client.username}@{self._hostname}:{self._port}...')
         await asyncio.gather(
             super().start(),
@@ -26,7 +35,13 @@ class ClientAmniotic(ClientHaco):
 
     @classmethod
     @logger.instrument('Instantiating MQTT client from Supervisor API...')
-    def from_supervisor(cls, device: Amniotic, **kwargs):
+    def from_supervisor(cls, device: Amniotic, **kwargs) -> Self:
+        """
+
+        Build the MQTT client from Supervisor MQTT service credentials.
+
+        """
+
         from amniotic.settings import settings
 
         response = http.client.get(

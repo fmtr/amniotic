@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import asyncio
 import shutil
 from functools import cached_property
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING
 
 from amniotic.ha_api import client_ha
 from amniotic.obs import logger
 from amniotic.recording import RecordingThemeInstance
-from amniotic.theme import ThemeDefinition
+from amniotic.theme import IndexInstances, IndexThemes, ThemeDefinition
 from corio import youtube, Constants
 from haco import binary_sensor
 from haco.binary_sensor import BinarySensor
@@ -18,39 +22,76 @@ from haco.text import Text
 from haco.uom import Uom
 from pydantic import Field
 
+if TYPE_CHECKING:
+    from amniotic.device import MediaState
+
 
 class ThemeRelativeControl:
+    """
+
+    Mixin exposing the theme, recording instances, and current selection.
+
+    """
 
     @property
-    def themes(self):
+    def themes(self) -> IndexThemes:
+        """
+
+        Themes owned by the parent device.
+
+        """
+
         return self.device.themes
 
     @property
-    def theme(self):
+    def theme(self) -> ThemeDefinition:
+        """
+
+        Currently selected theme.
+
+        """
+
         return self.themes.current
 
     @property
-    def instances(self):
+    def instances(self) -> IndexInstances:
+        """
+
+        Recording instances of the current theme.
+
+        """
+
         return self.theme.instances
 
     @property
-    def instance(self):
+    def instance(self) -> RecordingThemeInstance | None:
+        """
+
+        Currently selected recording instance, if any.
+
+        """
+
         return self.instances.current
 
 
 class SelectTheme(Select, ThemeRelativeControl):
+    """
+
+    Select the active theme.
+
+    """
+
     icon: str = 'access-point'
     name: str = 'Theme'
 
     @logger.instrument('Setting Theme to "{value}"...')
-    async def command(self, value):
+    async def command(self, value: str) -> str:
         theme = self.themes.name[value]
         self.themes.current = theme
         return value
 
 
-    async def state(self, value=None):
-
+    async def state(self, value: str | None = None) -> str:
         if self.theme not in self.themes:
             if self.themes:
                 self.themes.current = next(iter(self.themes))
@@ -74,10 +115,22 @@ class SelectTheme(Select, ThemeRelativeControl):
         return name
 
 class SelectRecording(Select, ThemeRelativeControl):
+    """
+
+    Select the recording instance edited by the other controls.
+
+    """
+
     icon: str = 'waveform'
     name: str = 'Recording'
 
-    def set_default(self, value):
+    def set_default(self, value: str) -> RecordingThemeInstance:
+        """
+
+        Make an instance current, creating it when first selected.
+
+        """
+
         instance = self.instances.name.get(value)
         if not instance:
             logger.info(f'Creating new recording instance "{value}" for Theme "{self.theme.name}"...')
@@ -89,12 +142,11 @@ class SelectRecording(Select, ThemeRelativeControl):
         return instance
 
     @logger.instrument('Setting Theme "{self.theme.name}" current recording instance to "{value}"...')
-    async def command(self, value):
+    async def command(self, value: str) -> str:
         self.set_default(value)
         return value
 
-    async def state(self, value=None):
-
+    async def state(self, value: str | None = None) -> str | None:
         options = sorted(self.device.metas.name.keys())
         if self.options != options:
             self.options = options
@@ -114,11 +166,17 @@ class SelectRecording(Select, ThemeRelativeControl):
 
 
 class EnableRecording(Switch, ThemeRelativeControl):
+    """
+
+    Include or exclude the current recording from its theme.
+
+    """
+
     icon: str = 'playlist-plus'
     name: str = 'Enable Recording'
 
     @logger.instrument('Toggling {value=} recording instance "{self.instances.current.name}" for Theme "{self.theme.name}"...')
-    async def command(self, value):
+    async def command(self, value: bool) -> bool | None:
 
         if not self.instance:
             return None
@@ -127,8 +185,7 @@ class EnableRecording(Switch, ThemeRelativeControl):
         self.themes.save()
 
 
-    async def state(self, value=None):
-
+    async def state(self, value: bool | None = None) -> bool | None:
         if not self.instance:
             return None
 
@@ -138,11 +195,17 @@ class EnableRecording(Switch, ThemeRelativeControl):
 
 
 class NumberVolume(Number, ThemeRelativeControl):
+    """
+
+    Set the playback volume of the current recording.
+
+    """
+
     icon: str = 'volume-medium'
     name: str = 'Recording Volume'
 
     @logger.instrument('Setting volume to {value} for recording instance "{self.instances.current.name}" for Theme "{self.theme.name}"...')
-    async def command(self, value):
+    async def command(self, value: float) -> float | None:
 
         if not self.instance:
             return None
@@ -151,27 +214,31 @@ class NumberVolume(Number, ThemeRelativeControl):
         self.themes.save()
 
 
-    async def state(self, value=None):
-
+    async def state(self, value: float | None = None) -> float | None:
         if not self.instance:
             return None
-
 
         return int(self.instance.volume * 100)
 
 
 
 class SelectMediaPlayer(Select, ThemeRelativeControl):
+    """
+
+    Select the Home Assistant media player that plays the theme.
+
+    """
+
     icon: str = 'cast-audio'
     name: str = 'Media Player'
 
     @logger.instrument('Selecting Media Player "{value}" for Theme "{self.theme.name}"...')
-    async def command(self, value):
+    async def command(self, value: str) -> str:
         state = self.device.media_player_states.friendly_name[value]
         self.device.media_player_states.current = state
         return value
 
-    async def state(self, value):
+    async def state(self, value: str | None = None) -> str | None:
         player = self.device.media_player_states.current
         if player:
             return player.friendly_name
@@ -179,25 +246,42 @@ class SelectMediaPlayer(Select, ThemeRelativeControl):
 
 
 class StreamURL(Sensor, ThemeRelativeControl):
+    """
+
+    Reports the URL a media player can play to hear the current theme.
+
+    """
+
     icon: str = 'link-variant'
     name: str = 'Stream URL'
 
-    async def state(self, value=None):
+    async def state(self, value: str | None = None) -> str:
         return self.theme.url
 
 
 class PlayStreamButton(Button, ThemeRelativeControl):
+    """
+
+    Ask the selected Home Assistant media player to play the theme.
+
+    """
+
     icon: str = 'play-network'
     name: str = 'Stream'
 
     @cached_property
-    def url(self):
+    def url(self) -> str:
+        """
+
+        Home Assistant service URL that starts media playback.
+
+        """
+
         return f'{client_ha.url_api}/services/media_player/play_media'
 
-    async def command(self, value):
-
+    async def command(self, value: None) -> None:
         if not self.instance:
-            return None
+            return
 
         state = self.device.media_player_states.current
 
@@ -211,7 +295,13 @@ class PlayStreamButton(Button, ThemeRelativeControl):
                 logger.error(f'Error posting to HA API: {repr(exception)}.')
                 span.record_exception(exception=exception)
 
-    async def post(self, state):
+    async def post(self, state: MediaState) -> None:
+        """
+
+        Post the play-media request to the Home Assistant API.
+
+        """
+
         response = client_ha.post(
             self.url,
             headers=client_ha.headers_auth,
@@ -226,11 +316,17 @@ class PlayStreamButton(Button, ThemeRelativeControl):
 
 
 class NewTheme(Text, ThemeRelativeControl):
+    """
+
+    Create a new theme from the entered name.
+
+    """
+
     icon: str = 'access-point-plus'
     name: str = 'New Theme'
 
     @logger.instrument('Creating new Theme "{value}"...')
-    async def command(self, value):
+    async def command(self, value: str) -> None:
         if not value:
             return
 
@@ -241,16 +337,22 @@ class NewTheme(Text, ThemeRelativeControl):
 
         await self.device.select_theme.state()
 
-    async def state(self, value=None):
+    async def state(self, value: str | None = None) -> str:
         return 'My New Theme'
 
 
 class DeleteTheme(Button, ThemeRelativeControl):
+    """
+
+    Delete the currently selected theme.
+
+    """
+
     icon: str = 'access-point-remove'
     name: str = 'Delete Current Theme'
 
     @logger.instrument('Deleting Theme "{self.theme.name}"...')
-    async def command(self, value):
+    async def command(self, value: None) -> None:
         self.themes.remove(self.theme)
         self.themes.save()
         await self.device.select_theme.state()
@@ -269,23 +371,35 @@ class DownloadLink(Text):
     downloader: youtube.AudioStreamDownloader | None = Field(default=None, exclude=True, repr=False)
 
     @cached_property
-    def status_state(self):
+    def status_state(self) -> Callable[..., Awaitable[str]]:
+        """
+
+        State setter for the download status sensor.
+
+        """
+
         return self.device.sns_download_status.state
 
     @cached_property
-    def percent_state(self):
+    def percent_state(self) -> Callable[..., Awaitable[float]]:
+        """
+
+        State setter for the download percent sensor.
+
+        """
+
         return self.device.sns_download_percent.state
 
     @logger.instrument('Downloading YouTube Link "{value}"...')
-    async def command(self, value):
+    async def command(self, value: str) -> str:
         asyncio.create_task(self.download(value))
         return value
 
-    async def state(self, value=None):
+    async def state(self, value: str | None = None) -> str:
         return value or Constants.PROMPT_NONE_SPECIFIED
 
     @logger.instrument('Downloading "{url}"...')
-    async def download(self, url: str):
+    async def download(self, url: str) -> None:
 
         if self.downloader:
             message = f'Cannot download "{url}". Downloader already running.'
@@ -327,36 +441,60 @@ class DownloadLink(Text):
 
 
 class DownloadStatus(Sensor):
+    """
+
+    Reports the current YouTube download status message.
+
+    """
+
     icon: str = 'cloud-sync-outline'
     name: str = 'Download Status'
 
-    async def state(self, value=None):
+    async def state(self, value: str | None = None) -> str:
         return value or 'Idle'
 
 
 class DownloadPercent(Sensor):
+    """
+
+    Reports YouTube download progress as a percentage.
+
+    """
+
     icon: str = 'cloud-percent-outline'
     name: str = 'Download Percent Complete'
     unit_of_measurement: Uom = Uom.PERCENTAGE
 
-    async def state(self, value=None):
+    async def state(self, value: float | None = None) -> float:
         return value or 0
 
 
 class RecordingsPresent(BinarySensor):
+    """
+
+    Indicates whether any recordings exist on disk.
+
+    """
+
     icon: str = 'waves'
     name: str = 'Recordings Present'
 
-    async def state(self, value=None):
+    async def state(self, value: bool | None = None) -> bool:
         value = bool(self.device.metas)
         return value
 
 
 class ThemeStreamable(BinarySensor, ThemeRelativeControl):
+    """
+
+    Indicates whether the current theme can produce audio.
+
+    """
+
     icon: str = 'volume-vibrate'
     name: str = 'Theme Streamable'
     device_class: binary_sensor.DeviceClass = binary_sensor.DeviceClass.SOUND
 
-    async def state(self, value=None):
+    async def state(self, value: bool | None = None) -> bool:
         value = self.theme.is_enabled
         return value

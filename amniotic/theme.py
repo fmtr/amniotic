@@ -1,23 +1,24 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
+from functools import cached_property
+from typing import TYPE_CHECKING, Self
 
 import anyio
 import numpy as np
-import typing
-from functools import cached_property
 from starlette.requests import Request
 
 from amniotic.obs import logger
 from amniotic.recording import LOG_THRESHOLD, RecordingThemeInstance, RecordingThemeStream
-from corio import av, dt
+from corio import av, dt, Path
 from corio.constants import Constants
 from corio.iterator import ilist
 from corio.strings import sanitize
 from haco.base import Base
 from pydantic import Field
 
-if typing.TYPE_CHECKING:
+if TYPE_CHECKING:
     from amniotic.device import Amniotic
     AmnioticRef = Amniotic
 else:
@@ -25,14 +26,26 @@ else:
 
 
 class IndexInstances(ilist[RecordingThemeInstance]):
+    """
 
-    def model_dump(self):
+    Ordered theme recording instances with bulk serialization.
+
+    """
+
+    def model_dump(self) -> list[dict]:
+        """
+
+        Dump every instance in the index.
+
+        """
+
         return [item.model_dump() for item in self]
+
 
 class ThemeDefinition(Base):
     """
 
-    Run-time only. A ephemeral mix defined by the user.
+    Run-time only. An ephemeral mix of recordings defined by the user.
 
     ThemeDefinition: What recordings are involved, volumes. User defines these via the UI, then selects a media player entity to stream from it.
     ThemeStream: One instance per client/connection. Has a RecordingStream for each recording in the ThemeDefinition.
@@ -66,7 +79,7 @@ class ThemeDefinition(Base):
     instances: IndexInstances | list[RecordingThemeInstance] = Field(default_factory=list)
     name: str
 
-    def model_post_init(self, __context):
+    def model_post_init(self, __context) -> None:
         if type(self.instances) is list:
             self.instances = IndexInstances(self.instances)
 
@@ -82,15 +95,33 @@ class ThemeDefinition(Base):
 
     @cached_property
     def url(self) -> str:
+        """
+
+        Stream URL clients play to hear this theme.
+
+        """
+
         from amniotic.settings import settings
         return f'{settings.stream_url}/stream/{self.id}'
 
     @cached_property
-    def id(self):
+    def id(self) -> str:
+        """
+
+        URL-safe identifier derived from the theme name.
+
+        """
+
         return sanitize(self.name)
 
     @classmethod
-    def from_data(cls, amniotic: 'Amniotic', data: dict):
+    def from_data(cls, amniotic: Amniotic, data: dict) -> Self:
+        """
+
+        Build a theme from persisted data, dropping missing recordings.
+
+        """
+
         data_instances = data.pop('instances', [])
 
         instances = IndexInstances()
@@ -107,8 +138,15 @@ class ThemeDefinition(Base):
         return self
 
     @property
-    def is_enabled(self):
+    def is_enabled(self) -> bool:
+        """
+
+        Whether any recording in the theme is enabled.
+
+        """
+
         return any(instance.is_enabled for instance in self.instances)
+
 
 class ThemeStream:
     """
@@ -121,7 +159,7 @@ class ThemeStream:
 
     """
 
-    def __init__(self, theme_def: ThemeDefinition, request: Request):
+    def __init__(self, theme_def: ThemeDefinition, request: Request) -> None:
         self.theme_def = theme_def
         self.request = request
         self.started_at = dt.now()
@@ -133,16 +171,34 @@ class ThemeStream:
         logger.info(f'Initialized {repr(self)}')
 
     @cached_property
-    def chunk_silence(self):
+    def chunk_silence(self) -> np.ndarray:
+        """
+
+        Silent chunk used when a theme has no enabled recordings.
+
+        """
+
         from amniotic.recording import RecordingThemeStream
         data = np.zeros((1, RecordingThemeStream.CHUNK_SIZE), np.int16)
         return data
 
     @property
-    def is_enabled(self):
+    def is_enabled(self) -> bool:
+        """
+
+        Whether the underlying theme has any enabled recording.
+
+        """
+
         return self.theme_def.is_enabled
 
-    def get_streams(self):
+    def get_streams(self) -> Iterator[RecordingThemeStream]:
+        """
+
+        Yield a live stream for each enabled recording, creating missing ones.
+
+        """
+
         names_map = self.recording_streams.name
         for instance in self.theme_def.instances:
             if not instance.is_enabled:
@@ -156,7 +212,13 @@ class ThemeStream:
 
 
 
-    def iter_chunks(self):
+    def iter_chunks(self) -> Iterator[np.ndarray]:
+        """
+
+        Mix the enabled recording streams into one chunk stream.
+
+        """
+
         logger.debug(f'{repr(self)}: Starting to iterate chunks...')
         while True:
             streams = list(self.get_streams())
@@ -168,7 +230,13 @@ class ThemeStream:
             data = np.clip(data, np.iinfo(np.int16).min, np.iinfo(np.int16).max)
             yield data.astype(np.int16).reshape(1, -1)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[bytes]:
+        """
+
+        Encode the mixed chunks to MP3 and yield encoded packets.
+
+        """
+
         self.output = av.open(file='.mp3', mode="w")
         bitrate = 128_000
         out_stream = self.output.add_stream(codec_name='mp3', rate=44100, bit_rate=bitrate)
@@ -223,7 +291,13 @@ class ThemeStream:
             logger.exception(f'{repr(self)}: Error checking client disconnection state.')
             return False
 
-    def close(self):
+    def close(self) -> None:
+        """
+
+        Close the mixer, recording streams, and output container once.
+
+        """
+
         if self._is_closed:
             logger.debug(f'{repr(self)}: close() called, already closed.')
             return
@@ -262,18 +336,35 @@ class ThemeStream:
 
         logger.info(f'{repr(self)}: Transcoder closed.')
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f'{self.__class__.__name__}(name={repr(self.theme_def.name)}, request={repr(self.request.client)}, started_at={self.started_at_str!r})'
 
 class IndexThemes(ilist[ThemeDefinition]):
+    """
+
+    Theme list persisted as JSON in the add-on config directory.
+
+    """
 
     @classmethod
-    def get_path_themes(cls):
+    def get_path_themes(cls) -> Path:
+        """
+
+        Path of the JSON file backing the theme list.
+
+        """
+
         from amniotic.settings import settings
         return settings.path_themes
 
     @classmethod
-    def load_data(cls):
+    def load_data(cls) -> list[dict]:
+        """
+
+        Read the raw theme records from disk.
+
+        """
+
         path_themes = cls.get_path_themes()
 
         if not path_themes.exists():
@@ -287,18 +378,36 @@ class IndexThemes(ilist[ThemeDefinition]):
         return data
 
     @classmethod
-    def load(cls, amniotic: 'Amniotic'):
+    def load(cls, amniotic: Amniotic) -> Self:
+        """
+
+        Load the persisted themes bound to a device.
+
+        """
+
         data = cls.load_data()
         self = cls.from_data(amniotic, data)
         return self
 
     @classmethod
-    def from_data(cls, amniotic: 'Amniotic', data: list[dict]):
+    def from_data(cls, amniotic: Amniotic, data: list[dict]) -> Self:
+        """
+
+        Build themes from raw records.
+
+        """
+
         themes = [ThemeDefinition.from_data(amniotic=amniotic, data=datum) for datum in data]
         self = cls(themes)
         return self
 
-    def save(self):
+    def save(self) -> int:
+        """
+
+        Write the themes back to their JSON file.
+
+        """
+
         path = self.get_path_themes()
         with logger.span(f'Saving {len(self)} themes to "{path}"'):
             data = [theme.model_dump() for theme in self]

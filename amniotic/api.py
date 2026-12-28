@@ -8,18 +8,30 @@ from amniotic.theme import ThemeDefinition, ThemeStream
 from corio import api, mqtt
 
 class ApiAmniotic(api.Base):
+    """
+
+    HTTP API streaming theme audio to media players.
+
+    """
+
     TITLE = f'Amniotic {paths.metadata.version} Streaming API'
     URL_DOCS = '/'
     HOST = '0.0.0.0'
     PORT = 8000 + paths.metadata.port + (1000 if paths.repo else 0)
 
-    def __init__(self, client: mqtt.Client, *, host: str | None = None, port: int | None = None):
+    def __init__(self, client: mqtt.Client, *, host: str | None = None, port: int | None = None) -> None:
         super().__init__(host=host, port=port)
 
         self.client = client
 
     @property
-    def ENDPOINTS(self):
+    def ENDPOINTS(self) -> list[type[api.endpoint.API]]:
+        """
+
+        HTTP endpoints registered on this API.
+
+        """
+
         return [Stream]
 
 
@@ -28,7 +40,13 @@ class Stream(api.endpoint.API):
 
     PATH = '/stream/{id}'
 
-    async def run(self, id: str, request: Request):
+    async def run(self, id: str, request: Request) -> StreamingResponse:
+        """
+
+        Stream the theme's mixed audio as MP3 until the client disconnects.
+
+        """
+
         logger.info(f'Got streaming audio request {id=} {request.client=}')
         theme_def: ThemeDefinition = self.api.client.device.themes.id[id]
         stream = ThemeStream(theme_def=theme_def, request=request)
