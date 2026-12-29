@@ -73,6 +73,29 @@ class ThemeRelativeControl:
 
         return self.instances.current
 
+    @property
+    def theme_name(self) -> str:
+        """
+
+        Current theme name for log messages, or a placeholder before one is chosen.
+
+        """
+
+        theme = self.themes.current
+        return theme.name if theme else Constants.PROMPT_NONE_SPECIFIED
+
+    @property
+    def instance_name(self) -> str:
+        """
+
+        Current recording instance name for log messages, or a placeholder when none is chosen.
+
+        """
+
+        theme = self.themes.current
+        instance = theme.instances.current if theme else None
+        return instance.name if instance else Constants.PROMPT_NONE_SPECIFIED
+
 
 class SelectTheme(Select, ThemeRelativeControl):
     """
@@ -141,7 +164,7 @@ class SelectRecording(Select, ThemeRelativeControl):
         self.instances.current = instance
         return instance
 
-    @logger.instrument('Setting Theme "{self.theme.name}" current recording instance to "{value}"...')
+    @logger.instrument('Setting Theme "{self.theme_name}" current recording instance to "{value}"...')
     async def command(self, value: str) -> str:
         self.set_default(value)
         return value
@@ -175,7 +198,7 @@ class EnableRecording(Switch, ThemeRelativeControl):
     icon: str = 'playlist-plus'
     name: str = 'Enable Recording'
 
-    @logger.instrument('Toggling {value=} recording instance "{self.instances.current.name}" for Theme "{self.theme.name}"...')
+    @logger.instrument('Toggling {value=} recording instance "{self.instance_name}" for Theme "{self.theme_name}"...')
     async def command(self, value: bool) -> bool | None:
 
         if not self.instance:
@@ -204,7 +227,7 @@ class NumberVolume(Number, ThemeRelativeControl):
     icon: str = 'volume-medium'
     name: str = 'Recording Volume'
 
-    @logger.instrument('Setting volume to {value} for recording instance "{self.instances.current.name}" for Theme "{self.theme.name}"...')
+    @logger.instrument('Setting volume to {value} for recording instance "{self.instance_name}" for Theme "{self.theme_name}"...')
     async def command(self, value: float) -> float | None:
 
         if not self.instance:
@@ -232,7 +255,7 @@ class SelectMediaPlayer(Select, ThemeRelativeControl):
     icon: str = 'cast-audio'
     name: str = 'Media Player'
 
-    @logger.instrument('Selecting Media Player "{value}" for Theme "{self.theme.name}"...')
+    @logger.instrument('Selecting Media Player "{value}" for Theme "{self.theme_name}"...')
     async def command(self, value: str) -> str:
         state = self.device.media_player_states.friendly_name[value]
         self.device.media_player_states.current = state
@@ -351,7 +374,7 @@ class DeleteTheme(Button, ThemeRelativeControl):
     icon: str = 'access-point-remove'
     name: str = 'Delete Current Theme'
 
-    @logger.instrument('Deleting Theme "{self.theme.name}"...')
+    @logger.instrument('Deleting Theme "{self.theme_name}"...')
     async def command(self, value: None) -> None:
         self.themes.remove(self.theme)
         self.themes.save()

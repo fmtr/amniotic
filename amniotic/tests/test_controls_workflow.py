@@ -1,5 +1,6 @@
 import asyncio
 import json
+import warnings
 from types import SimpleNamespace
 
 import pytest
@@ -179,6 +180,41 @@ async def test_recording_controls_return_none_without_instance(wired_device):
 
     assert list(theme.instances) == []
     assert not device.themes.get_path_themes().exists()
+
+
+@pytest.mark.asyncio
+async def test_instrumentation_without_theme_or_instance_warns_nothing(wired_device):
+    """
+
+    Log message templates fall back to placeholders instead of failing to format.
+
+    """
+
+    from amniotic.controls import EnableRecording, NumberVolume, SelectMediaPlayer
+
+    device, _ = wired_device
+
+    assert device.select_media_player.theme_name == Constants.PROMPT_NONE_SPECIFIED
+    assert device.swt_play.instance_name == Constants.PROMPT_NONE_SPECIFIED
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+
+        await SelectMediaPlayer.command(device.select_media_player, "Office")
+
+        theme = ThemeDefinition(amniotic=device, name="Empty")
+        theme.instances.clear()
+        theme.instances.current = None
+        device.themes.append(theme)
+        device.themes.current = theme
+
+        assert await EnableRecording.command(device.swt_play, True) is None
+        assert await NumberVolume.command(device.nbr_volume, 50) is None
+
+    assert device.select_media_player.theme_name == "Empty"
+
+    formatting = [w for w in caught if w.category.__name__ == "FormattingFailedWarning"]
+    assert formatting == []
 
 
 @pytest.mark.asyncio
