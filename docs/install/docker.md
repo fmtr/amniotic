@@ -1,3 +1,7 @@
+---
+weight: 30
+---
+
 # Docker
 
 The [Amniotic Docker image](https://hub.docker.com/r/fmtr/amniotic) can run on a NAS or home server. Use the Compose example below and replace `<ip_or_hostname>` with the Docker host's LAN address or hostname.

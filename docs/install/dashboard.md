@@ -1,3 +1,7 @@
+---
+weight: 20
+---
+
 # Dashboard
 
 Below is an example dashboard for the Amniotic integration. You don't need to use this dashboard, and can create your own. but it's a good starting point.

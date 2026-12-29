@@ -1,3 +1,7 @@
+---
+weight: 10
+---
+
 # MQTT
 
 Amniotic requires MQTT.

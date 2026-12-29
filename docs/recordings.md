@@ -1,7 +1,12 @@
+---
+weight: -10
+---
+
 # Recordings
 
 !!! note "What's a Recording?"
-Recording just means a atomic, un-mixed piece of ambient audio content represented by a file on disk, like birdsong, white noise, etc. The name has been chosen to differentiate the ambient nature of the content from terms typically used by music-focused services like Spotify.
+
+    Recording just means an atomic, un-mixed piece of ambient audio content represented by a file on disk, like birdsong, white noise, etc. The name has been chosen to differentiate the ambient nature of the content from terms typically used by music-focused services like Spotify.
 
 There are two ways to add Recordings to Amniotic:
 
@@ -10,11 +15,11 @@ There are two ways to add Recordings to Amniotic:
 
 !!! note "Why YouTube?"
 
-    Originally I'd planned Spotify integration. But on the _very day_ I started to work on it, the `libspotify` [ API was closed down](https://developer.spotify.com/community/news/2022/04/12/libspotify-sunset/). Anyway, since I wanted some kind of cloud integration (so as not to strictly _require_ local files), and because YouTube contains a lot ambient audio content, I though that it would make for a decent solution, at least for the meantime.
+    Originally I'd planned Spotify integration. But on the _very day_ I started to work on it, the `libspotify` [ API was closed down](https://developer.spotify.com/community/news/2022-04-12/libspotify-sunset/). Anyway, since I wanted some kind of cloud integration (so as not to strictly _require_ local files), and because YouTube contains a lot of ambient audio content, I thought that it would make for a decent solution, at least for the meantime.
 
 ## Adding Recordings via YouTube
 
-This can be done via the [Lovelace Dashboard](install/dashboard.md), specifically the "Recording Download" section. The input accepts both YouTube URLs or YouTube video IDs. Paste one of these into the control and hit Enter. You should then see download progress and messages appear as the audio stream is downloaded. Once it completes, you will find the new Recording listed in the "Theme Recording" pulldown.
+This can be done via the [Lovelace Dashboard](install/dashboard.md), specifically the "Recording Download" section. The input accepts both YouTube URLs or YouTube video IDs. Paste one of these into the control and hit Enter. You should then see download progress and messages appear as the audio stream is downloaded. Once it completes, you will find the new Recording listed in the "Theme Recording" pull-down.
 
 Amniotic normalizes the video title for the downloaded filename: text is lowercased, spaces become hyphens, punctuation and path separators are removed, and Unicode letters and numbers are preserved. The audio extension remains unchanged.
 

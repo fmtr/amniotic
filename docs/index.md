@@ -1,3 +1,7 @@
+---
+weight: -60
+---
+
 # Getting Started
 
 !!! tip "How Do I Get Started?"

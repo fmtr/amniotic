@@ -1,3 +1,7 @@
+---
+weight: 50
+---
+
 # Upgrading
 
 ## Upgrading from Amniotic 0.x and fixing entity IDs

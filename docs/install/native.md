@@ -1,3 +1,7 @@
+---
+weight: 40
+---
+
 # Native
 
 This section covers installing Amniotic outside of Home Assistant (i.e. on a separate, dedicated machine, a desktop PC, etc.)
@@ -68,7 +72,7 @@ You should now simply be able to run `amniotic <flags>`, which will connect to M
 amniotic --token "your_token" --stream-url "http://192.168.1.10:8007"
 ```
 
-Expected output:
+Example output (shown for version 1.9.5; your version numbers will differ):
 ```console
 15:23:30.929 Launching amniotic paths.metadata.version='1.9.5' corio.get_version()='2.3.0' from entrypoint.
 15:23:30.931 Launching...

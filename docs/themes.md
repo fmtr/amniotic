@@ -1,3 +1,7 @@
+---
+weight: -30
+---
+
 # Themes
 
 Amniotic lets you define multiple Themes, each of which you can stream to separate Media Player entities.
