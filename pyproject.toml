@@ -76,6 +76,7 @@ readme = "README.md"
 license = "Apache-2.0"
 keywords = ["ambient sound", "audio", "white noise", "masking", "sleep"]
 requires-python = ">=3.12,<3.15"
+classifiers = ["Development Status :: 5 - Production/Stable", "Environment :: Console", "Intended Audience :: End Users/Desktop", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Programming Language :: Python :: 3.14", "Topic :: Multimedia :: Sound/Audio :: Mixers", "Topic :: Home Automation"]
 dependencies = ["corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,yaml,youtube]~=2.21.6", "haco~=0.4.7", "psutil"]
 
 [[project.authors]]
@@ -90,3 +91,6 @@ amniotic = "amniotic.entrypoint:main"
 
 [project.urls]
 Homepage = "https://github.com/fmtr/amniotic"
+Documentation = "https://fmtr.github.io/amniotic/"
+Source = "https://github.com/fmtr/amniotic"
+Issues = "https://github.com/fmtr/amniotic/issues"
