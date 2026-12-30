@@ -55,14 +55,14 @@ env_list = ["prod"]
 [tool.tox.env.dev]
 description = "Run amniotic tests."
 deps = ["-e ../corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,test,yaml,youtube]", "-e ../haco", "psutil"]
-commands = [["python", "-m", "pytest", "-q", "{posargs:amniotic/tests}"]]
+commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["amniotic/tests"], extend = true}]]
 install_command = ["uv", "pip", "install", "--refresh-package", "corio", "--refresh-package", "haco", "{opts}", "{packages}"]
 skip_install = true
 
 [tool.tox.env.prod]
 description = "Run amniotic tests."
-deps = ["corio[test]~=2.21.6"]
-commands = [["python", "-m", "pytest", "-q", "{posargs:amniotic/tests}"]]
+deps = ["corio[test]~=2.23.1"]
+commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["amniotic/tests"], extend = true}]]
 install_command = ["uv", "pip", "install", "--refresh-package", "corio", "--refresh-package", "haco", "{opts}", "{packages}"]
 
 [tool.pytest.ini_options]
@@ -77,14 +77,14 @@ license = "Apache-2.0"
 keywords = ["ambient sound", "audio", "white noise", "masking", "sleep"]
 requires-python = ">=3.12,<3.15"
 classifiers = ["Development Status :: 5 - Production/Stable", "Environment :: Console", "Intended Audience :: End Users/Desktop", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Programming Language :: Python :: 3.14", "Topic :: Multimedia :: Sound/Audio :: Mixers", "Topic :: Home Automation"]
-dependencies = ["corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,yaml,youtube]~=2.21.6", "haco~=0.4.7", "psutil"]
+dependencies = ["corio[api,av,caching,debug,ha.api,http,mqtt,path.app,sets,tabular,yaml,youtube]~=2.23.1", "haco~=0.4.7", "psutil"]
 
 [[project.authors]]
 name = "Frontmatter AI"
 email = "innovative.fowler@mask.pro.fmtr.dev"
 
 [project.optional-dependencies]
-test = ["corio[test]~=2.21.6"]
+test = ["corio[test]~=2.23.1"]
 
 [project.scripts]
 amniotic = "amniotic.entrypoint:main"
@@ -94,3 +94,6 @@ Homepage = "https://github.com/fmtr/amniotic"
 Documentation = "https://fmtr.github.io/amniotic/"
 Source = "https://github.com/fmtr/amniotic"
 Issues = "https://github.com/fmtr/amniotic/issues"
+
+[dependency-groups]
+dev = ["corio[infra]~=2.21.6"]
