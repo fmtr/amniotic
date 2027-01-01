@@ -181,7 +181,7 @@ wheels = [
 
 [[package]]
 name = "amniotic"
-version = "1.10.5a4"
+version = "1.10.5a5"
 source = { editable = "." }
 dependencies = [
     { name = "corio", extra = ["api", "av", "caching", "debug", "ha-api", "http", "mqtt", "path-app", "sets", "tabular", "yaml", "youtube"] },
@@ -513,7 +513,7 @@ wheels = [
 
 [[package]]
 name = "corio"
-version = "2.23.4"
+version = "2.23.5"
 source = { editable = "../corio" }
 dependencies = [
     { name = "cached-classproperty" },
@@ -1423,7 +1423,7 @@ wheels = [
 
 [[package]]
 name = "haco"
-version = "0.4.8"
+version = "0.4.9a0"
 source = { editable = "../haco" }
 dependencies = [
     { name = "corio", extra = ["api", "caching", "debug", "mqtt", "sets", "yaml"] },
