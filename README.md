@@ -22,11 +22,15 @@ There are two ways to install and run Amniotic:
 - On the Home Assistant machine itself, as an add-on.
 - Install manually, on a separate machine.
 
-## Home Assistant Addon
+## Home Assistant add-on
 
-To add as an Addon, click here:
+Already running Amniotic? [Read the switching guide](https://fmtr.github.io/amniotic/switch/) before installing a second copy.
 
-[![Open your Home Assistant instance and show the add add-on repository dialog with the repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://fmtr.link/amniotic/addon-install)
+<!-- --8<-- [start:addon-button] -->
+[![Add the Amniotic repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)][addon-install]
+
+[addon-install]: https://fmtr.link/amniotic/addon/install
+<!-- --8<-- [end:addon-button] -->
 
 ![Dashboard Screenshot](https://fmtr.link/amniotic/doc/dashboard/screenshot)
 

@@ -15,19 +15,15 @@ The easiest way to get started is with the Home Assistant Add-On.
 
 ## Install the Add-On
 
-Amniotic is distributed through this repository's Home Assistant **add-on repository**. The button below opens the
-Amniotic add-on in your Home Assistant instance - from there you can install the add-on and open its dashboard.
+Already using the add-on? [Check whether you need to switch repositories](switch.md).
 
---8<--
-docs/addon-install-button.hidden.md
---8<--
+Use this button to add the Amniotic repository to Home Assistant:
 
-Alternatively, add the repository yourself in the Home Assistant Add-on Store, using the add-on repository URL:
-`https://github.com/fmtr/amniotic`.
+--8<-- "docs/addon-links.hidden.md"
 
 Then, to get running:
 
-1. Install the Add-On using the button above, then start it.
+1. [Open Amniotic][addon-stable], install it and start it.
 2. If you're using a non-default address for Home Assistant on your network (i.e. not
    `homeassistant.local`), set that in the Add-On configuration.
 3. Add some audio files to the Home Assistant `/media/Amniotic` directory.
