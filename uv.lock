@@ -181,7 +181,7 @@ wheels = [
 
 [[package]]
 name = "amniotic"
-version = "1.10.5a1"
+version = "1.10.5a2"
 source = { editable = "." }
 dependencies = [
     { name = "corio", extra = ["api", "av", "caching", "debug", "ha-api", "http", "mqtt", "path-app", "sets", "tabular", "yaml", "youtube"] },
