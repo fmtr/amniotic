@@ -13,12 +13,6 @@ resolution-markers = [
     "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
-[options]
-
-[options.prerelease-package]
-corio = "if-necessary"
-haco = "if-necessary"
-
 [[package]]
 name = "aiohappyeyeballs"
 version = "2.6.1"
@@ -181,7 +175,7 @@ wheels = [
 
 [[package]]
 name = "amniotic"
-version = "1.10.5a5"
+version = "1.10.5"
 source = { editable = "." }
 dependencies = [
     { name = "corio", extra = ["api", "av", "caching", "debug", "ha-api", "http", "mqtt", "path-app", "sets", "tabular", "yaml", "youtube"] },
@@ -513,7 +507,7 @@ wheels = [
 
 [[package]]
 name = "corio"
-version = "2.23.5"
+version = "2.23.6"
 source = { editable = "../corio" }
 dependencies = [
     { name = "cached-classproperty" },
@@ -1423,7 +1417,7 @@ wheels = [
 
 [[package]]
 name = "haco"
-version = "0.4.9a0"
+version = "0.4.9"
 source = { editable = "../haco" }
 dependencies = [
     { name = "corio", extra = ["api", "caching", "debug", "mqtt", "sets", "yaml"] },
