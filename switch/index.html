@@ -697,6 +697,8 @@
       
         
       
+        
+      
     
     
     
@@ -836,6 +838,34 @@
     
   
     1.10.4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/1.10.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.10.5
   
 
     
@@ -1197,11 +1227,11 @@
 <p><strong>You can keep your recordings, themes and dashboard controls.</strong> You're just changing where Home Assistant gets updates. If you use Docker, there's nothing to do.</p>
 <ol>
 <li><a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=da51adea_amniotic">Open the old copy</a>, turn off <strong>Start on boot</strong> and <strong>Watchdog</strong>, then <strong>Stop</strong> it.</li>
-<li><a href="https://fmtr.link/amniotic/addon/install">Add the new repository</a>, then <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=1b4c9a40_amniotic">install the new copy</a>. If you changed any settings or ports, copy them over before you press <strong>Start</strong>.</li>
-<li>Once everything sounds right, <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=da51adea_amniotic">uninstall the old copy</a>.</li>
+<li><a href="https://fmtr.link/amniotic/addon/install">Add the new repository</a>, then <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=1b4c9a40_amniotic">install the new copy</a>. Copy over any settings or ports you changed, then press <strong>Start</strong>.</li>
+<li>Try playing a theme from your dashboard. Once everything sounds right, <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=da51adea_amniotic">uninstall the old copy</a>. Turn <strong>Start on boot</strong> and <strong>Watchdog</strong> back on in the new copy if you used them before.</li>
 </ol>
 <h2 id="why-switch">Why switch?</h2>
-<p>I added Home Assistant support as an afterthought. A few updates broke because I couldn't test the installation until you got the update too. The new repository lets me try each build first, so you only get stable releases.</p>
+<p>I can now test each update in Home Assistant before you get it. The old repository will start offering test builds too. Switch to the new one to keep getting only stable releases.</p>
 <p><a href="https://fmtr.link/amniotic/addon/install"><img alt="Add the Amniotic repository to Home Assistant" src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" /></a></p>
 <p>Alternatively, open <strong>Repositories</strong> in the <a href="https://my.home-assistant.io/redirect/supervisor_store/">Home Assistant store</a> and add:
 <code>https://fmtr.link/amniotic/addon#stable</code>.</p>
